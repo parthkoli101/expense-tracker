@@ -1,0 +1,45 @@
+# Apache .htaccess for SpendWise Expense Tracker
+# Enables clean URLs, security headers, PHP error suppression in production
+
+Options -Indexes
+ServerSignature Off
+
+# ── URL Rewriting ──────────────────────────────────────────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Redirect /index to / (clean URL)
+    RewriteRule ^index\.php$ / [R=301,L]
+</IfModule>
+
+# ── Security Headers ───────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ── Protect Config Directory ────────────────────────────────────
+<FilesMatch "^(db\.php|auth_check\.php|helpers\.php)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ── PHP Settings ────────────────────────────────────────────────
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value session.cookie_httponly 1
+    php_value session.use_strict_mode 1
+</IfModule>
+
+# ── Cache Static Assets ─────────────────────────────────────────
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css            "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/svg+xml       "access plus 1 year"
+    ExpiresByType image/png           "access plus 1 year"
+</IfModule>
